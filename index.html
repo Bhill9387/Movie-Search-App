@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OMDb Movie Search</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #f5c518;
+    }
+
+    .search-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+    }
+
+    input {
+      padding: 12px;
+      width: 300px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: #f5c518;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .movies {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .movie-card {
+      background: #1f1f1f;
+      border-radius: 10px;
+      overflow: hidden;
+      text-align: center;
+      padding-bottom: 15px;
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 330px;
+      object-fit: cover;
+    }
+
+    .movie-card h2 {
+      font-size: 18px;
+      margin: 10px;
+    }
+
+    .movie-card p {
+      margin: 5px;
+      color: #ccc;
+    }
+
+    .error {
+      text-align: center;
+      color: red;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Movie Search App</h1>
+
+  <div class="search-box">
+    <input type="text" id="movieInput" placeholder="Search movie e.g Batman" />
+    <button onclick="searchMovies()">Search</button>
+  </div>
+
+  <div id="movies" class="movies"></div>
+  <p id="error" class="error"></p>
+
+  <script>
+    const API_KEY = "317a5912"; //.use the last key on your url to fill the API_KEY http://www.omdbapi.com/?i=tt3896198&apikey=f7f93e
+
+
+    async function searchMovies() {
+      const movieInput = document.getElementById("movieInput").value;
+      const moviesContainer = document.getElementById("movies");
+      const errorText = document.getElementById("error");
+
+      moviesContainer.innerHTML = "";
+      errorText.textContent = "";
+
+      if (movieInput === "") {
+        errorText.textContent = "Please enter a movie name";
+        return;
+      }
+
+      const url = `http://www.omdbapi.com/?s=${movieInput}&apikey=${API_KEY}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (data.Response === "False") {
+          errorText.textContent = data.Error;
+          return;
+        }
+
+        data.Search.forEach(function(movie) {
+          const movieCard = document.createElement("div");
+          movieCard.className = "movie-card";
+
+          movieCard.innerHTML = `
+            <img src="${movie.Poster !== "N/A" ? movie.Poster : "https://via.placeholder.com/300x450"}" alt="${movie.Title}">
+            <h2>${movie.Title}</h2>
+            <p><strong>Year:</strong> ${movie.Year}</p>
+            <p><strong>Type:</strong> ${movie.Type}</p>
+            <p><strong>IMDb ID:</strong> ${movie.imdbID}</p>
+          `;
+
+          moviesContainer.appendChild(movieCard);
+        });
+
+      } catch (error) {
+        errorText.textContent = "Something went wrong. Please try again.";
+      }
+    }
+
+    window.onload = function() {
+      document.getElementById("movieInput").value = "Batman";
+      searchMovies();
+    };
+  </script>
+
+</body>
+</html>
